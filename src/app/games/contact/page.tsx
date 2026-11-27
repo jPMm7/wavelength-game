@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
-import { Users, Play, QrCode, ArrowRight, Zap, HelpCircle } from 'lucide-react';
+import { Users, Play, QrCode, ArrowRight, HelpCircle } from 'lucide-react';
 import { ContactRulesModal } from '@/games/contact/components/ContactRulesModal';
 
 export default function ContactLandingPage() {
@@ -50,13 +50,6 @@ export default function ContactLandingPage() {
         {/* Left Side: Hero Section */}
         <div className="flex-1 text-center xl:text-left flex flex-col items-center xl:items-start w-full space-y-6">
           
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B2F30] border-2 border-[#082122] shadow-[4px_4px_0px_0px_#082122]">
-            <Zap className="w-4 h-4 text-[#70A37F]" />
-            <span className="text-xs font-black uppercase tracking-wider text-[#70A37F]">
-              Social Word Game • 3 to 10 Players
-            </span>
-          </div>
-
           <h1 className="text-[14vw] sm:text-7xl md:text-8xl xl:text-[8rem] font-black text-[#D2D6EF] tracking-tight drop-shadow-[6px_6px_0px_#082122] rotate-[-2deg] uppercase">
             CONTACT
           </h1>
