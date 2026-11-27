@@ -424,10 +424,12 @@ function PlayJoinContent() {
   const { channel, isConnected, broadcastMessage } = useRoomSync(roomId);
 
   useEffect(() => {
-    if (!isConnected || hasSynced) return;
+    if (!isConnected) return;
 
-    // Send immediately when connected
+    // Always request current lobby/game state once connected (even when mode came from QR URL)
     broadcastMessage('REQUEST_STATE', {});
+
+    if (hasSynced) return;
 
     // And retry every 2 seconds until the host responds with LOBBY_STATE
     const interval = setInterval(() => {

@@ -22,6 +22,7 @@ export function useRoomSync(roomId: string) {
   const supabaseChannelRef = useRef<RealtimeChannel | null>(null);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const isSupabaseConnectedRef = useRef(false);
+  const pendingMessagesRef = useRef<Array<{ event: string; payload: any }>>([]);
 
   useEffect(() => {
     if (!roomId) return;
@@ -48,7 +49,6 @@ export function useRoomSync(roomId: string) {
       };
       broadcastChannelRef.current = bc;
       isLocalConnected = true;
-      setIsConnected(true);
     }
 
     // Supabase Realtime channel for cross-device sync
@@ -65,9 +65,25 @@ export function useRoomSync(roomId: string) {
         dispatchMessage({ event: msg.event, payload: msg.payload });
       })
       .subscribe((status) => {
-        const connected = status === 'SUBSCRIBED';
-        isSupabaseConnectedRef.current = connected;
-        setIsConnected(connected || isLocalConnected);
+        if (status === 'SUBSCRIBED') {
+          isSupabaseConnectedRef.current = true;
+          setIsConnected(true);
+
+          // Flush any messages sent before Supabase finished subscribing
+          const queued = pendingMessagesRef.current.splice(0);
+          queued.forEach((msg) => {
+            roomChannel.send({
+              type: 'broadcast',
+              event: msg.event,
+              payload: msg.payload,
+            });
+          });
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          isSupabaseConnectedRef.current = false;
+          setIsConnected(isLocalConnected);
+        } else {
+          isSupabaseConnectedRef.current = false;
+        }
       });
 
     supabaseChannelRef.current = roomChannel;
@@ -83,6 +99,7 @@ export function useRoomSync(roomId: string) {
 
     return () => {
       listeners.clear();
+      pendingMessagesRef.current = [];
       if (bc) {
         bc.close();
       }
@@ -104,6 +121,9 @@ export function useRoomSync(roomId: string) {
       });
       return;
     }
+
+    // Queue for Supabase so it delivers cross-device as soon as SUBSCRIBED
+    pendingMessagesRef.current.push({ event, payload });
 
     if (broadcastChannelRef.current) {
       broadcastChannelRef.current.postMessage({
